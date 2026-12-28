@@ -1,27 +1,9 @@
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TeamFound - Temukan Partner Proyekmu</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body>
+@extends('layouts.app')
 
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg bg-white shadow-sm">
-        <div class="container py-2">
-            <a class="navbar-brand fw-bold fs-4" href="/">
-                Team<span class="text-primary">Found.</span>
-            </a>
+@section('title', 'Beranda - TeamFound')
 
-            <div class="ms-auto d-flex gap-2">
-                <a href="#" class="btn btn-outline-primary">Masuk</a>
-                <a href="#" class="btn btn-primary">Daftar</a>
-            </div>
-        </div>
-    </nav>
+@section('content')
 
     <!-- Hero Section -->
     <section class="container py-5">
@@ -63,6 +45,7 @@
     <section class="bg-light py-5">
         <div class="container text-center">
             <h2 class="fw-bold">Mengapa TeamFound?</h2>
+
             <p class="text-secondary mb-5">
                 Temukan kemudahan dalam membentuk tim proyek.
             </p>
@@ -101,12 +84,4 @@
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer class="py-4 text-center">
-        <p class="text-secondary mb-0">
-            &copy; 2026 TeamFound. All Rights Reserved.
-        </p>
-    </footer>
-
-</body>
-</html>
+@endsection
