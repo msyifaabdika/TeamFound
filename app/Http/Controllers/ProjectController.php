@@ -2,96 +2,81 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Project;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 
 class ProjectController extends Controller
 {
     public function index()
     {
-        $pageTitle = 'Daftar Proyek';
+        $projects = Project::with('creator')->latest()->paginate(10);
 
-        $projects = [
-            [
-                'id' => 1,
-                'name' => 'Pengembangan Website Kampus',
-                'category' => 'Web Development',
-                'university' => 'Telkom University',
-                'members' => 3,
-            ],
-            [
-                'id' => 2,
-                'name' => 'Aplikasi Mobile Edukasi',
-                'category' => 'Mobile Development',
-                'university' => 'Universitas Indonesia',
-                'members' => 4,
-            ],
-            [
-                'id' => 3,
-                'name' => 'Sistem Informasi Perpustakaan',
-                'category' => 'Information System',
-                'university' => 'Institut Teknologi Bandung',
-                'members' => 2,
-            ],
-        ];
-
-        return view('projects.index', compact(
-            'pageTitle',
-            'projects'
-        ));
+        return view('projects.index', compact('projects'));
     }
 
     public function create()
     {
-        $pageTitle = 'Buat Proyek';
-
-        return view('projects.create', compact('pageTitle'));
+        return view('projects.create');
     }
 
     public function store(Request $request)
     {
-        $messages = [
-            'required' => ':Attribute harus diisi.',
-            'min' => ':Attribute minimal :min karakter.',
-            'numeric' => ':Attribute harus berupa angka.',
-        ];
+        $validated = $request->validate($this->rules());
 
-        $validator = Validator::make($request->all(), [
-            'name' => 'required|min:5',
-            'category' => 'required',
-            'description' => 'required|min:10',
-            'members' => 'required|numeric|min:1',
-        ], $messages);
+        // Sementara sebelum Modul 13 (auth): pakai user pertama
+        $demoUser = User::query()->first();
 
-        if ($validator->fails()) {
-            return redirect()->back()
-                ->withErrors($validator)
-                ->withInput();
+        if (! $demoUser) {
+            return back()->withInput()
+                ->withErrors(['creator_id' => 'Belum ada user. Jalankan seeder dulu.']);
         }
 
-        return response()->json([
-            'message' => 'Validasi berhasil. Data proyek diterima.',
-            'data' => $validator->validated(),
-        ]);
+        $validated['creator_id'] = $demoUser->id;
+        $validated['status'] = 'open';
+
+        $project = Project::create($validated);
+
+        return redirect()->route('projects.show', $project)
+            ->with('success', 'Proyek berhasil ditambahkan.');
     }
 
-    public function show(string $id)
+    public function show(Project $project)
     {
-        return 'Halaman detail proyek ' . $id;
+        $project->load(['creator', 'teams', 'skills']);
+
+        return view('projects.show', compact('project'));
     }
 
-    public function edit(string $id)
+    public function edit(Project $project)
     {
-        return 'Halaman edit proyek ' . $id;
+        return view('projects.edit', compact('project'));
     }
 
-    public function update(Request $request, string $id)
+    public function update(Request $request, Project $project)
     {
-        return 'Proyek ' . $id . ' berhasil diperbarui.';
+        $project->update($request->validate($this->rules()));
+
+        return redirect()->route('projects.show', $project)
+            ->with('success', 'Proyek berhasil diperbarui.');
     }
 
-    public function destroy(string $id)
+    public function destroy(Project $project)
     {
-        return 'Proyek ' . $id . ' berhasil dihapus.';
+        $project->delete();
+
+        return redirect()->route('projects.index')
+            ->with('success', 'Proyek berhasil dihapus.');
+    }
+
+    private function rules(): array
+    {
+        return [
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string'],
+            'category' => ['required', 'string', 'max:255'],
+            'project_type' => ['required', 'string', 'max:255'],
+            'deadline' => ['nullable', 'date'],
+        ];
     }
 }
